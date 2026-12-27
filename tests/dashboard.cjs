@@ -6,12 +6,12 @@ const { execFileSync } = require("node:child_process");
 const os = require("node:os");
 const path = require("node:path");
 const assert = require("node:assert/strict");
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aicost-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "burncast-"));
 const file = (name) => path.join(tmp, name);
 const cli = (...args) =>
   execFileSync(process.env.PYTHON || "python3", [
     "-m",
-    "aicost",
+    "burncast",
     ...args,
     "-o",
     tmp,

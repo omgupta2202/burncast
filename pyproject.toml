@@ -3,18 +3,18 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aicost-forecast"
-version = "0.1.0"
+name = "burncast"
+version = "0.2.0"
 description = "Forecast AI inference and infrastructure spend with your coding agent."
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = []
 
 [project.scripts]
-aicost = "aicost.cli:main"
+burncast = "burncast.cli:main"
 
 [tool.setuptools.package-data]
-aicost = ["*.json", "*.html", "*.md", "skills/aicost/*.md"]
+burncast = ["*.json", "*.html", "*.md", "skills/burncast/*.md"]
 
 [tool.ruff]
 target-version = "py38"

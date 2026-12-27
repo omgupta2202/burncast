@@ -1,4 +1,4 @@
-"""Command line for aicost."""
+"""Command line for burncast."""
 
 import argparse
 import json
@@ -63,19 +63,19 @@ def install(tool):
         "codex": ".agents",
         "agents": ".agents",
     }[tool]
-    target = Path(base) / "skills/aicost/SKILL.md"
-    content = (HERE / "skills/aicost/SKILL.md").read_text(encoding="utf8")
+    target = Path(base) / "skills/burncast/SKILL.md"
+    content = (HERE / "skills/burncast/SKILL.md").read_text(encoding="utf8")
     if target.exists() and target.read_text(encoding="utf8") != content:
         raise ValueError(f"Existing skill differs, preserved {target}")
     if not target.exists():
         write(target, content)
     print("Project skill ready at", target)
-    print("Ask your coding agent to use aicost to estimate this repository.")
+    print("Ask your coding agent to use burncast to estimate this repository.")
 
 
 def options():
     parser = argparse.ArgumentParser(
-        prog="aicost", description="Estimate AI spend with your coding agent."
+        prog="burncast", description="Estimate AI spend with your coding agent."
     )
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -92,7 +92,7 @@ def options():
         ("validate", "validate plan JSON"),
     ]:
         p = commands.add_parser(cmd, help=description)
-        p.add_argument("-o", "--out", type=Path, default=Path(".aicost"), help="output directory")
+        p.add_argument("-o", "--out", type=Path, default=Path(".burncast"), help="output directory")
         if cmd in ("report", "optimize", "validate"):
             p.add_argument("file", type=Path, nargs="?", help="default <out>/plan.json")
         if cmd == "scan":
@@ -222,10 +222,10 @@ def execute(args):
     if args.brief:
         print("Read the user-supplied context from", args.brief)
     print(
-        "Use aicost catalog for exact prices and billing units. Preserve existing user assumptions."
+        "Use burncast catalog for exact prices and billing units. Preserve existing user assumptions."
     )
     print(
-        f"Write {destination} then run aicost report {shlex.quote(str(destination))} --out {shlex.quote(str(out))}"
+        f"Write {destination} then run burncast report {shlex.quote(str(destination))} --out {shlex.quote(str(out))}"
         + (" --open" if args.open else "")
         + ". Fix validation errors and return the HTML path."
     )
@@ -236,6 +236,6 @@ def main(argv=None):
     try:
         execute(options().parse_args(argv))
     except (ValueError, OSError, RecursionError) as e:
-        print("aicost error:", e, file=sys.stderr)
+        print("burncast error:", e, file=sys.stderr)
         return 2
     return 0

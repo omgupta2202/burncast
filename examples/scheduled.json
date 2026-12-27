@@ -1,0 +1,23 @@
+{
+  "project": "Scheduled document review",
+  "scope": "Illustrative background worker running continuously over a 30-day month. Traffic is independent of this job. Direct model charges only.",
+  "traffic": {"customers": 1, "users": 0, "days": 30},
+  "features": [
+    {
+      "name": "Review incoming records",
+      "basis": "day",
+      "frequency": 96,
+      "evidence": "Example schedule · */15 * * * * (UTC)",
+      "note": "One global worker runs every 15 minutes. The scenarios vary the number of records waiting per run. A batch of up to ten records uses one model call. Assume no retries or other triggers.",
+      "items": [
+        {
+          "model": "gpt-4o-mini",
+          "quantity": [0, 23, 50],
+          "batch": 10,
+          "input": 1200,
+          "output": 180
+        }
+      ]
+    }
+  ]
+}

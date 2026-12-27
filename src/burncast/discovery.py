@@ -13,6 +13,13 @@ IGNORE = re.compile(
     re.I,
 )
 SIGNALS = {
+    "schedule": (
+        r"\b(?:cron(?:job|tab)?|cron_expression|celery_beat_schedule|beat_schedule|"
+        r"add_periodic_task|schedule_expression|scheduleexpression|onSchedule|"
+        r"scheduleJob|scheduleAtFixedRate|periodic_task|CronTrigger)\b|"
+        r"@(?:Scheduled|Cron)\s*\(|\.add_job\s*\(|\bschedule\.every\b|"
+        r"^\s*(?:[0-9*/,-]+\s+){5}\S|^\s*@(?:hourly|daily|weekly|monthly|yearly)\b"
+    ),
     "generation": r"chat\.completions|chatcompletion|responses\.create|messages\.(?:create|stream)|generat[eE]_?content|generate_?text\(|stream_?text\(|/v1/(?:messages|responses|chat/completions)|invoke_?model|ChatOpenAI|ChatAnthropic|\bllm\.complete\(",
     "embedding": r"\.embeddings?\.(?:create|embed)|embed_?(?:content|query|documents)|\bembed\(|/v1/embeddings",
     "speech": r"audio\.(?:speech|transcriptions)|text[_-]?to[_-]?speech|speech[_-]?to[_-]?text|elevenlabs|deepgram|whisper-",
@@ -24,6 +31,7 @@ SIGNALS = {
 # Most source files have no AI references. A substring pass in C keeps the
 # more expensive line-by-line matcher off the hot path in large monorepos.
 HINTS = (
+    "cron schedule periodic_task add_job @hourly @daily @weekly @monthly @yearly "
     "chat responses. messages /v1/responses generat stream invoke llm. embed audio. speech elevenlabs deepgram whisper "
     "images. ocr replicate bedrockruntime textract pinecone pgvector qdrant milvus weaviate chromadb "
     "opensearch vectorfield runpod modal. gpu vllm sagemaker ollama tavily langsmith langfuse cohere "
@@ -66,15 +74,16 @@ def discover(root):
                 result["skipped"] += 1
                 continue
             result["files_read"] += 1
+            crontab = name.lower().endswith(("crontab", ".cron", ".crontab"))
             lowered = content.lower()
-            if not any(hint in lowered for hint in HINTS):
+            if not crontab and not any(hint in lowered for hint in HINTS):
                 continue
             signals, models = {}, {}
             for n, line in enumerate(content.splitlines(), 1):
                 if len(line) > 5000:
                     continue
                 lower_line = line.lower()
-                if not any(hint in lower_line for hint in HINTS):
+                if not crontab and not any(hint in lower_line for hint in HINTS):
                     continue
                 for match in RULES.finditer(line):
                     kind = list(SIGNALS)[match.lastindex - 1]

@@ -7,10 +7,10 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from aicost.cli import main, read
-from aicost.discovery import compact, discover
-from aicost.engine import HERE, forecast, report, validate
-from aicost.providers import DEFAULTS, analyze
+from burncast.cli import main, read
+from burncast.discovery import compact, discover
+from burncast.engine import HERE, forecast, report, validate
+from burncast.providers import DEFAULTS, analyze
 
 
 def sample(*items, basis="session"):
@@ -68,6 +68,17 @@ class MathTests(unittest.TestCase):
                 ],
                 n,
             )
+
+    def test_global_worker_runs_even_without_active_users(self):
+        path = Path(__file__).resolve().parents[1] / "examples/scheduled.json"
+        plan = read(path)
+        self.assertEqual(forecast(plan, "low")["monthly_usd"], 0)
+        row = forecast(plan)["features"][0]
+        self.assertEqual(row["events"], 2880)
+        self.assertEqual(row["items"][0]["calls"], 8640)
+        plan["traffic"].update(customers=12000, users=100, sessions=40)
+        self.assertEqual(forecast(plan)["features"][0], row)
+        self.assertEqual(forecast(plan, "high")["features"][0]["items"][0]["calls"], 14400)
 
     def test_batch_multimodal(self):
         plan = sample(
@@ -160,6 +171,21 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(code, status, stream.getvalue())
         return stream.getvalue()
 
+    def test_scheduler_hints_do_not_capture_job_body(self):
+        for name, text in {
+            "jobs.ts": "cron.schedule('*/15 * * * *', privateTask)",
+            "Digest.java": "@Scheduled(fixedRate=60000)",
+            "jobs.yaml": "kind: CronJob",
+            "periodic.py": "app.conf.beat_schedule = {}",
+            "crontab": "0 3 * * * privateTask",
+        }.items():
+            (self.base / name).write_text(text)
+        index = discover(self.base)
+        self.assertEqual(len(index["candidates"]), 5)
+        self.assertNotIn("privateTask", json.dumps(index))
+        for row in index["candidates"]:
+            self.assertEqual(row["signals"], {"schedule": [1]})
+
     def test_cross_language_index(self):
         for name, text in {
             "app.ts": "ai.responses.create({model: 'gpt-4.1'})",
@@ -210,7 +236,7 @@ class WorkflowTests(unittest.TestCase):
                 ("claude", ".claude"),
             ):
                 self.call("init", tool)
-                skill = Path(folder) / "skills/aicost/SKILL.md"
+                skill = Path(folder) / "skills/burncast/SKILL.md"
                 self.assertTrue(skill.exists())
                 skill.write_text("my changes")
                 self.call("init", tool, status=2)

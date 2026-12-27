@@ -7,7 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
     />
-    <title>AI cost forecast</title>
+    <title>Burncast</title>
     <style>
       * {
         box-sizing: border-box;
@@ -1076,9 +1076,9 @@
       <div class="wrap">
         <div class="flex">
           <div class="brand">
-            <svg viewBox="0 0 32 28" aria-hidden="true">
-              <path fill="currentColor" d="M0 26 11 2h6L6 26zm10 0L21 2h6L16 26zm10 0 6-14 6 14Z" /></svg
-            >aicost
+            <svg viewBox="0 0 34 28" aria-hidden="true">
+              <path fill="currentColor" d="M1 26 5 14h6L7 26zm9 0 6-18h6l-6 18zm9 0 8-24h6l-8 24Z" /></svg
+            >Burncast
           </div>
           <span class="project" id="project"></span>
         </div>
@@ -1473,7 +1473,7 @@
   <button class="link" data-edit="${i}">Review feature →</button></div>`,
               )
               .join("") ||
-            '<div class="detail"><h3>No priced savings in this scenario</h3><p>Ask your agent to run aicost optimize and review the largest cost drivers.</p></div>';
+            '<div class="detail"><h3>No priced savings in this scenario</h3><p>Ask your agent to run burncast optimize and review the largest cost drivers.</p></div>';
         } else {
           out.innerHTML = sorted
             .map(
@@ -1676,7 +1676,7 @@
         refresh();
       }
       $("project").textContent = plan.project;
-      document.title = plan.project + " · AI cost forecast";
+      document.title = plan.project + " · Burncast";
       $("date").textContent = "Price catalog · " + catalog.as_of;
       $("scope").onclick = () =>
         openDialog(
