@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "burncast"
 version = "0.2.0"
-description = "Forecast AI inference and infrastructure spend with your coding agent."
+description = "Forecast AI inference and infrastructure costs from a codebase or product brief. Get optimization suggestions ranked by estimated monthly savings."
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = []

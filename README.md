@@ -1,6 +1,20 @@
 # Burncast
 
-Burncast estimates the monthly AI bill for a product idea or an existing repository. Ask your coding agent to trace a feature from the user action to every billable call, then adjust traffic in an offline worksheet. A Python CLI calculates the forecast. The target application can use any language.
+Forecast AI costs from a codebase or product brief and compare ways to lower your monthly bill.
+
+## The problem
+
+**If 1,000 teams upload two meetings a day, what will that cost us each month? Where could we save the most?**
+
+That's 60,000 recordings in a 30-day month. Each one might trigger transcription, summarization and indexing for search. A nightly job might process some recordings again. A provider's price list tells you what a minute or a token costs. You still have to work out how often each step runs and how much it processes.
+
+Before launch, you have no usage history. Once you're live, last month's bill still can't tell you what a new feature or a different model will cost.
+
+## How Burncast helps
+
+Your coding agent traces those steps in a repository or proposes them from a brief. Burncast turns the assumptions into an interactive forecast. Adjust traffic and feature usage to see **monthly spend, cost per feature and cost per customer** without adding tracking code.
+
+The agent also suggests optimizations, such as trimming silence before transcription or testing a smaller model for summaries. Burncast ranks priced suggestions by **estimated monthly savings** and shows the implementation effort and quality trade-offs.
 
 ![The example forecast for a meeting assistant](docs/dashboard.png)
 
@@ -22,11 +36,14 @@ Use burncast catalog and burncast guide. If this workspace only contains a produ
 use burncast plan and propose a design from the brief instead.
 
 Estimate low, expected and high usage. Infer sensible defaults wherever information is missing.
-Label assumptions and unknown rates, cite files and lines, and include practical savings ideas.
+Label assumptions and unknown rates. Cite files and lines where available. Suggest specific
+optimizations and include the proposed changes, implementation effort and quality trade-offs
+so Burncast can calculate monthly savings wherever rates are known.
 Write .burncast/plan.json. Preserve any existing plan and user overrides. Run burncast validate
 and fix any errors. Run burncast report --open. If the browser cannot open here, give me
 a clickable link to the generated .burncast/report.html or attach that file.
-Finish with the report link, expected monthly cost, biggest cost driver and any missing prices.
+Finish with the report link, expected monthly cost, biggest cost driver, best optimization
+with estimated savings if available, and any missing prices.
 ```
 
 ## Try the example
