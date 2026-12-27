@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>AI cost forecast</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font:
+          14px/1.45 Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        font-weight: 550;
+      }
+      button:hover {
+        color: var(--a);
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+      .wrap {
+        margin: auto;
+      }
+      .flex,
+      header .wrap,
+      .row,
+      .brand,
+      .btn,
+      .tabs,
+      .seg,
+      .control label,
+      .legend {
+        display: flex;
+        align-items: center;
+      }
+      .row,
+      header .wrap,
+      .control label,
+      .legend {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .flex,
+      .brand {
+        gap: 9px;
+      }
+      .muted,
+      small {
+        color: var(--soft);
+      }
+      small {
+        font-size: 12px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .project {
+        border-left: 1px solid;
+        padding-left: 20px;
+        max-width: 39vw;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .btn {
+        justify-content: center;
+        font-size: 13px;
+      }
+      .icon {
+        width: 17px;
+        height: 17px;
+        vertical-align: middle;
+        flex: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      .link {
+        color: var(--a);
+        font-size: 13px;
+      }
+      .layout,
+      .total {
+        display: grid;
+      }
+      .number {
+        min-width: 0;
+        text-align: right;
+        appearance: textfield;
+      }
+      .number::-webkit-inner-spin-button {
+        appearance: none;
+      }
+      input[type="range"] {
+        display: block;
+        width: 100%;
+        appearance: none;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+      }
+      .summary .row,
+      .legend {
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .summary span,
+      .legend span {
+        color: var(--soft);
+      }
+      .hero {
+        overflow-wrap: anywhere;
+      }
+      .units {
+        border-top: 1px solid var(--line);
+      }
+      .units .row {
+        font-size: 13px;
+      }
+      .chart {
+        min-width: 0;
+        position: relative;
+      }
+      .chart .row {
+        gap: 4px;
+      }
+      .chart svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+      }
+      .tabs {
+        overflow: auto;
+      }
+      .tabs button {
+        white-space: nowrap;
+        border-bottom: 2px solid transparent;
+        color: var(--soft);
+      }
+      .gridrow {
+        display: grid;
+        align-items: center;
+        text-align: right;
+        width: 100%;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .share {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--soft);
+      }
+      .track {
+        overflow: hidden;
+        flex: 1;
+      }
+      .bar {
+        display: block;
+        height: 100%;
+      }
+      .gridrow > .icon {
+        width: 15px;
+      }
+      .strip {
+        display: flex;
+        overflow: hidden;
+      }
+      .dot {
+        display: inline-block;
+        background: var(--c);
+        margin-right: 8px;
+      }
+      .foot {
+        margin: 0 auto 32px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--soft);
+      }
+      .warn {
+        background: #fff4df;
+        border: 1px solid #f3d49d;
+        color: #835014;
+        padding: 12px 16px;
+        font-size: 13px;
+        border-radius: 11px;
+        margin-bottom: 16px;
+      }
+      .warn button {
+        text-decoration: underline;
+      }
+      .detail {
+        padding: 21px 23px;
+        border-bottom: 1px solid var(--line);
+        overflow-wrap: anywhere;
+      }
+      .detail p,
+      dialog p {
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 7px 0;
+        color: var(--soft);
+      }
+      .save {
+        color: #09775e;
+        font-size: 16px;
+        white-space: nowrap;
+      }
+      .detail .link {
+        margin-top: 7px;
+      }
+      dialog {
+        width: min(540px, 95%);
+        max-height: 92dvh;
+        border: none;
+        border-radius: 6px;
+        padding: 0;
+        box-shadow: 0 14px 48px #25241d29;
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #171b3559;
+        backdrop-filter: blur(2px);
+      }
+      .dialogtitle,
+      .actions {
+        background: white;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--line);
+      }
+      .dialogtitle h2 {
+        font-size: 19px;
+        overflow-wrap: anywhere;
+      }
+      .actions {
+        bottom: 0;
+        border-top: 1px solid var(--line);
+        border-bottom: none;
+      }
+      .contents {
+        padding: 5px 22px 19px;
+        overflow-wrap: anywhere;
+      }
+      dialog h3 {
+        margin-top: 16px;
+      }
+      .op {
+        margin-top: 23px;
+        padding-top: 17px;
+        border-top: 1px solid var(--line);
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-block: 12px;
+      }
+      .fields label {
+        color: var(--soft);
+        font-size: 12px;
+      }
+      .fields input,
+      .fields select {
+        width: 100%;
+        margin-top: 4px;
+        padding: 7px 9px;
+        color: var(--ink);
+        text-align: left;
+      }
+      .evidence {
+        padding: 10px 13px;
+        background: #f6f7fb;
+        border-radius: 8px;
+        margin-top: 12px;
+        font-size: 12px;
+        line-height: 1.55;
+        color: #525970;
+      }
+      .error {
+        color: #a83e31;
+        font-size: 12px;
+      }
+      details {
+        font-size: 13px;
+        margin: 8px 0;
+      }
+      summary {
+        color: var(--a);
+        cursor: pointer;
+        line-height: 1.5;
+      }
+      .source {
+        color: var(--a);
+        text-decoration: underline;
+      }
+      a {
+        overflow-wrap: anywhere;
+      }
+      strong,
+      b {
+        font-weight: 600;
+      }
+      :root {
+        --ink: #20211d;
+        --soft: #6b6c65;
+        --line: #dbdcd4;
+        --a: #bc3c14;
+        --tint: #faeae3;
+        --paper: #fcfcf9;
+        --brand: #e44c19;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+      body {
+        background: var(--paper);
+        font-family: "Helvetica Neue", Arial, sans-serif;
+      }
+      .wrap {
+        width: min(1240px, 91%);
+      }
+      header {
+        background: transparent;
+      }
+      header .wrap {
+        height: 72px;
+      }
+      .brand {
+        font-weight: 720;
+        letter-spacing: -1px;
+        font-size: 23px;
+      }
+      .brand svg {
+        color: var(--brand);
+        width: 28px;
+        height: 26px;
+      }
+      .project {
+        font-size: 15px;
+        letter-spacing: -0.35px;
+        color: var(--ink);
+        margin-left: 14px;
+        font-weight: 450;
+        border-color: #cdcec8;
+      }
+      .tools {
+        gap: 15px;
+      }
+      .btn {
+        border-radius: 4px;
+        font-weight: 500;
+        color: var(--ink);
+        padding: 9px 14px;
+        gap: 12px;
+      }
+      .btn:hover {
+        background: #eaeae4;
+      }
+      .primary {
+        background: var(--ink);
+        color: white;
+      }
+      .primary:hover {
+        background: #42443c;
+        color: white;
+      }
+      .heading {
+        margin: 34px 0 26px;
+      }
+      h1 {
+        font:
+          normal 43px/1.07 Georgia,
+          "Times New Roman",
+          serif;
+        letter-spacing: -1.75px;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 550;
+        letter-spacing: -0.45px;
+      }
+      .seg {
+        background: none;
+        gap: 0;
+        padding: 0;
+        border: 1px solid #d4d5cd;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .seg button {
+        color: #52534f;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: -0.1px;
+        padding: 10px 16px;
+        border-radius: 0;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .seg button + button {
+        border-left: 1px solid var(--line);
+      }
+      .seg button span {
+        font: 12px var(--mono);
+        color: var(--soft);
+      }
+      .seg button:hover {
+        background: #f1f1ea;
+      }
+      .seg button[aria-pressed="true"] {
+        background: #252621;
+        color: white;
+        box-shadow: none;
+      }
+      .seg button[aria-pressed="true"] span {
+        color: #e6e5dd;
+      }
+      .layout {
+        grid-template-columns: 268px minmax(0, 1fr);
+        align-items: stretch;
+        border-top: 1px solid var(--ink);
+        gap: 0;
+      }
+      .panel {
+        border: none;
+        box-shadow: none;
+        background: transparent;
+        border-radius: 0;
+        overflow: visible;
+      }
+      aside {
+        border-right: 1px solid var(--line);
+        padding: 25px 26px 0 0;
+      }
+      .card {
+        padding: 0;
+      }
+      .link {
+        font-weight: 500;
+      }
+      #reset {
+        font-size: 13px;
+        color: var(--soft);
+        text-decoration: underline;
+        text-decoration-color: #bfc0b7;
+        text-underline-offset: 3px;
+      }
+      .control {
+        margin: 24px 0 0;
+      }
+      .control label {
+        font-weight: 450;
+        font-size: 13px;
+        line-height: 1.3;
+        gap: 7px;
+      }
+      .number {
+        background: #fffffd;
+        border-radius: 3px;
+        border: 1px solid #d2d3cb;
+        font: 13px var(--mono);
+        width: 66px;
+        padding: 5px 7px;
+      }
+      input[type="range"] {
+        border-radius: 0;
+        height: 3px;
+        --a: var(--ink);
+        margin: 14px 0 10px;
+        background: linear-gradient(to right, var(--ink) var(--pct), #dedfd7 var(--pct));
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        height: 14px;
+        width: 10px;
+        background: var(--ink);
+        box-shadow: 0 0 0 2px var(--paper);
+        border: 0;
+        border-radius: 1px;
+      }
+      input[type="range"]::-moz-range-thumb {
+        height: 14px;
+        width: 10px;
+        background: var(--ink);
+        border: 0;
+        border-radius: 1px;
+      }
+      input[type="range"]:hover::-webkit-slider-thumb {
+        background: var(--brand);
+      }
+      .summary {
+        margin-top: 30px;
+        border: 0;
+        padding: 0;
+      }
+      .summary b,
+      .legend b {
+        font: 13px var(--mono);
+      }
+      .panel + .panel {
+        margin-top: 0;
+      }
+      .mix {
+        padding-top: 21px;
+        margin-top: 28px !important;
+        border-top: 1px solid var(--line);
+      }
+      .strip {
+        height: 7px;
+        border-radius: 0;
+        margin: 16px 0 18px;
+        background: #e6e5dc;
+      }
+      .dot {
+        border-radius: 0;
+        width: 8px;
+        height: 8px;
+      }
+      .layout > div {
+        min-width: 0;
+        padding-left: 36px;
+      }
+      .total {
+        grid-template-columns: minmax(225px, 0.9fr) minmax(0, 1.55fr);
+        gap: 5%;
+        padding: 28px 0 26px;
+        align-items: start;
+      }
+      .eyebrow,
+      .chart .row strong {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        letter-spacing: -0.2px;
+      }
+      .hero {
+        font-size: clamp(35px, 3.45vw, 50px);
+        font-weight: 450;
+        letter-spacing: -2.6px;
+        line-height: 1.15;
+        margin: 10px 0 21px;
+      }
+      .units {
+        padding-top: 10px;
+        margin-top: 0;
+      }
+      .units strong {
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 450;
+      }
+      .units .row {
+        padding: 6px 0;
+      }
+      .key {
+        font: 12px var(--mono);
+        color: var(--a);
+        background: none;
+        padding: 0;
+      }
+      .chart svg {
+        height: 189px;
+        margin-top: 5px;
+      }
+      .tabs {
+        padding: 0;
+        gap: 32px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs button {
+        font-size: 15px;
+        font-weight: 500;
+        padding: 19px 0 16px;
+        border-width: 2px;
+      }
+      .tabs button[aria-pressed="true"] {
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+      .count,
+      .tabs [aria-pressed="true"] .count {
+        font: 12px var(--mono);
+        color: var(--soft);
+        background: none;
+        margin-left: 2px;
+        padding: 0;
+      }
+      .tabs button:hover,
+      .gridrow:hover,
+      #reset:hover {
+        color: var(--a);
+      }
+      .gridrow,
+      .gridrow.head {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 0.56fr minmax(86px, 0.6fr) minmax(
+            100px,
+            0.6fr
+          ) 15px;
+        gap: 13px;
+        background: transparent;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .gridrow.head {
+        font-size: 12px;
+        color: var(--soft);
+        letter-spacing: 0;
+        font-weight: 450;
+        text-transform: none;
+        padding-block: 11px;
+      }
+      .gridrow:not(.head) {
+        min-height: 56px;
+      }
+      .gridrow:hover {
+        background: #f6f6ef;
+      }
+      .gridrow.head:hover {
+        background: none;
+        color: var(--soft);
+      }
+      .gridrow > span:first-child,
+      .gridrow > span:nth-child(2) {
+        text-align: left;
+      }
+      .gridrow .name,
+      .gridrow .model {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+      .gridrow .name {
+        font-size: 14px;
+        letter-spacing: -0.2px;
+      }
+      .gridrow .model {
+        font-size: 13px;
+        color: var(--soft);
+        font-weight: 400;
+      }
+      .gridrow .events,
+      .gridrow > strong,
+      .share {
+        font: 13px var(--mono);
+        letter-spacing: -0.3px;
+      }
+      .gridrow > strong {
+        font-size: 14px;
+        font-weight: 550;
+      }
+      .share {
+        font-size: 12px;
+      }
+      .share span:last-child {
+        min-width: 29px;
+      }
+      .track,
+      .bar {
+        height: 6px;
+        border-radius: 0;
+        background: #e9e9e2;
+      }
+      .bar {
+        background: #6a6b63;
+      }
+      .gridrow.head + .gridrow .bar {
+        background: var(--brand);
+      }
+      .gridrow > .icon {
+        color: #81837b;
+      }
+      .detail {
+        padding-inline: 0;
+      }
+      .foot {
+        border-top: 1px solid var(--ink);
+        padding-top: 15px;
+        margin-top: 0;
+      }
+      dialog {
+        background: var(--paper);
+        border-radius: 6px;
+      }
+      .dialogtitle,
+      .actions {
+        background: var(--paper);
+      }
+      dialog::backdrop {
+        background: #23221c40;
+        backdrop-filter: none;
+      }
+      .evidence {
+        background: #f0f0e9;
+        border-radius: 2px;
+        color: #53554e;
+      }
+      .save {
+        color: #3d693e;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline-color: #e96335;
+      }
+      @media (max-width: 1120px) {
+        .wrap {
+          width: 94%;
+        }
+        .layout {
+          grid-template-columns: 235px minmax(0, 1fr);
+        }
+        aside {
+          padding-right: 20px;
+        }
+        .layout > div {
+          padding-left: 23px;
+        }
+        .gridrow,
+        .gridrow.head {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 0.55fr 0.63fr 14px;
+        }
+        .gridrow > :nth-child(4) {
+          display: none;
+        }
+        .gridrow > :nth-child(3) {
+          display: block;
+        }
+        .total {
+          grid-template-columns: minmax(190px, 0.95fr) minmax(0, 1.35fr);
+        }
+      }
+      @media (max-width: 850px) {
+        .layout {
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+        }
+        .layout > div {
+          padding: 0;
+        }
+        .layout aside {
+          display: contents;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px 25px;
+        }
+        .control {
+          margin-top: 12px;
+        }
+        .summary {
+          display: flex;
+          gap: 22px;
+          margin-top: 14px;
+          justify-content: space-between;
+        }
+        .card {
+          padding-block: 17px 20px;
+          border-bottom: 1px solid var(--line);
+        }
+        .mix {
+          order: 3;
+          margin-top: 0 !important;
+          border: 0;
+        }
+        .seg button {
+          padding: 9px;
+          gap: 7px;
+        }
+        .heading {
+          margin: 24px 0 20px;
+        }
+        h1 {
+          font-size: 35px;
+        }
+        .gridrow,
+        .gridrow.head {
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 0.65fr 0.72fr 14px;
+        }
+        .total {
+          padding: 21px 0;
+        }
+      }
+      @media (max-width: 620px) {
+        .wrap {
+          width: 91%;
+        }
+        .heading {
+          display: block;
+        }
+        .seg {
+          display: grid;
+          grid-template-columns: 1fr 1.1fr 1fr;
+        }
+        .seg button {
+          flex-direction: column;
+          gap: 3px;
+          padding: 6px;
+        }
+        header .wrap {
+          height: 60px;
+        }
+        .tools {
+          gap: 7px;
+        }
+        .tools .btn {
+          padding: 7px 5px;
+          font-size: 12px;
+        }
+        .tools .primary {
+          padding-inline: 9px;
+        }
+        .tools svg {
+          display: none;
+        }
+        .project {
+          max-width: 26vw;
+          padding-left: 8px;
+          margin-left: 1px;
+          font-size: 12px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .brand svg {
+          width: 20px;
+        }
+        .control label {
+          align-items: center;
+          flex-direction: row;
+          font-size: 12px;
+        }
+        .controls {
+          gap: 5px 17px;
+        }
+        .control label input.number {
+          width: 51px;
+          text-align: right;
+        }
+        .control input[type="range"] {
+          margin-top: 11px;
+        }
+        .controls .control:last-child {
+          grid-column: 1/-1;
+        }
+        .summary {
+          margin-top: 4px;
+        }
+        .summary b {
+          font-size: 12px;
+        }
+        .summary .row {
+          display: block;
+        }
+        .total {
+          display: block;
+        }
+        .hero {
+          font-size: 40px;
+          margin-bottom: 12px;
+        }
+        .units {
+          display: flex;
+          gap: 18px;
+          padding-top: 6px;
+          justify-content: space-between;
+        }
+        .units .row {
+          display: block;
+          font-size: 12px;
+        }
+        .units strong {
+          font-size: 13px;
+        }
+        .chart {
+          margin-top: 15px;
+        }
+        .chart svg {
+          height: 150px;
+        }
+        .chart .row strong {
+          font-size: 13px;
+        }
+        .gridrow,
+        .gridrow.head {
+          grid-template-columns: minmax(0, 1fr) 85px 12px;
+          gap: 4px;
+        }
+        .gridrow:not(.head) {
+          grid-template-rows: auto auto;
+          padding-block: 11px;
+        }
+        .gridrow > :nth-child(3) {
+          display: none;
+        }
+        .gridrow .model {
+          grid-row: 2;
+          grid-column: 1;
+          font-size: 12px;
+        }
+        .gridrow.head > :nth-child(2) {
+          display: none;
+        }
+        .gridrow > strong,
+        .gridrow > .icon {
+          grid-row: 1/3;
+        }
+        .gridrow > strong {
+          grid-column: 2;
+        }
+        .gridrow > .icon {
+          grid-column: 3;
+        }
+        .gridrow.head > .name {
+          white-space: normal;
+        }
+        .tabs {
+          gap: 22px;
+        }
+        .tabs button {
+          font-size: 14px;
+        }
+        .foot {
+          display: block;
+        }
+        .foot span {
+          display: block;
+        }
+      }
+      .chart {
+        background: #22241f;
+        color: #f5f4ed;
+        padding: 14px 19px 9px;
+        border-radius: 5px;
+      }
+      .chart .row strong {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: #f6f6f0;
+        letter-spacing: -0.2px;
+        font-weight: 450;
+      }
+      .chart .key {
+        color: #ff8156;
+      }
+      .chart svg {
+        height: 167px;
+        margin-top: 11px;
+      }
+      .seg button[aria-pressed="true"] span {
+        color: #ff976f;
+      }
+      .numbers {
+        padding-top: 5px;
+      }
+      @media (max-width: 620px) {
+        .chart {
+          padding: 12px 10px 5px;
+        }
+        .chart svg {
+          height: 145px;
+        }
+        .chart .row strong,
+        .chart .key {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 620px) {
+        .seg {
+          margin-top: 15px;
+        }
+        .summary b,
+        .units strong {
+          display: block;
+          margin-top: 4px;
+        }
+        .units {
+          display: grid;
+          grid-template-columns: 1.1fr 0.7fr 1fr;
+          gap: 12px;
+        }
+        .units .row:last-child {
+          text-align: right;
+        }
+        .summary .row:last-child {
+          text-align: right;
+        }
+        .seg button {
+          min-width: 0;
+        }
+        .controls {
+          gap: 5px 20px;
+        }
+        .control label {
+          min-height: 32px;
+        }
+        .controls label input.number {
+          width: 55px;
+          font-size: 12px;
+        }
+        .project {
+          max-width: 19vw;
+        }
+        .hero {
+          letter-spacing: -1.8px;
+        }
+      }
+      @media (max-width: 365px) {
+        .project {
+          max-width: 14vw;
+        }
+        .brand svg {
+          display: none;
+        }
+        .summary {
+          gap: 7px;
+        }
+        .controls {
+          gap: 6px 13px;
+        }
+        .control label {
+          display: block;
+          min-height: 0;
+        }
+        .control label input.number {
+          display: block;
+          width: 100%;
+          text-align: left;
+          margin-top: 4px;
+        }
+        .control label input[type="number"] {
+          width: 100%;
+        }
+        .tabs {
+          gap: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="flex">
+          <div class="brand">
+            <svg viewBox="0 0 32 28" aria-hidden="true">
+              <path fill="currentColor" d="M0 26 11 2h6L6 26zm10 0L21 2h6L16 26zm10 0 6-14 6 14Z" /></svg
+            >aicost
+          </div>
+          <span class="project" id="project"></span>
+        </div>
+        <div class="flex tools">
+          <button class="btn" id="scope">Assumptions</button
+          ><button class="btn primary" id="export">Export JSON <i data-icon="download"></i></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row heading">
+        <h1>Cost forecast</h1>
+        <div class="seg" aria-label="Traffic scenario">
+          <button>Low <span></span></button><button>Expected <span></span></button
+          ><button>High <span></span></button>
+        </div>
+      </div>
+      <div class="warn" id="warning" hidden></div>
+      <div class="layout">
+        <aside>
+          <section class="panel card">
+            <div class="row">
+              <h2>Traffic</h2>
+              <button id="reset" class="link" title="Restore all original scenarios">Reset</button>
+            </div>
+            <div id="traffic" class="controls"></div>
+            <div class="summary">
+              <div class="row"><span>Daily active users</span><b id="dau"></b></div>
+              <div class="row"><span>Monthly sessions</span><b id="sessions"></b></div>
+            </div>
+          </section>
+          <section class="panel card mix">
+            <h2>Cost mix</h2>
+            <div id="mix"></div>
+          </section>
+        </aside>
+        <div>
+          <section class="panel total">
+            <div class="numbers">
+              <div id="totalLabel" class="eyebrow">Monthly spend</div>
+              <div class="hero" id="total" aria-live="polite"></div>
+              <div class="units">
+                <div class="row">
+                  <span class="muted">Per customer</span><strong id="perCustomer"></strong>
+                </div>
+                <div class="row"><span class="muted">Per user</span><strong id="perUser"></strong></div>
+                <div class="row"><span class="muted">Annualized</span><strong id="annual"></strong></div>
+              </div>
+            </div>
+            <div class="chart">
+              <div class="row">
+                <strong>Spend by customer count</strong><span class="key" id="point"></span>
+              </div>
+              <svg id="chart" role="img" aria-label="Monthly spend at different customer counts"></svg>
+            </div>
+          </section>
+          <section class="panel table">
+            <div class="tabs">
+              <button>Features <span id="fc" class="count"></span></button
+              ><button>Optimizations <span id="sc" class="count"></span></button><button>Rates</button>
+            </div>
+            <div id="results"></div>
+          </section>
+        </div>
+      </div>
+      <footer class="foot row">
+        <span>Estimates in USD &nbsp; / &nbsp; No live tracking</span><span id="date"></span>
+      </footer>
+    </main>
+    <dialog id="dialog" aria-labelledby="title">
+      <div class="dialogtitle row">
+        <h2 id="title"></h2>
+        <button class="btn" id="close" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div class="contents" id="body"></div>
+      <div class="actions row" id="actions"></div>
+    </dialog>
+    <script type="application/json" id="data">
+      __DATA__
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        all = (selector) => [...document.querySelectorAll(selector)];
+      const raw = JSON.parse($("data").textContent),
+        catalog = raw.catalog,
+        plan = raw.plan,
+        original = structuredClone(plan);
+      const paths = {
+        download: "M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5",
+        close: "M6 6l12 12M6 18 18 6",
+        chevron: "m9 5 7 7-7 7",
+      };
+      const icon = (k) =>
+        `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
+      all("[data-icon]").forEach((n) => (n.outerHTML = icon(n.dataset.icon)));
+      const esc = (x) =>
+        String(x).replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      const money = (n, d = 2) =>
+        n == null
+          ? "—"
+          : n.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
+              minimumFractionDigits: d,
+              maximumFractionDigits: d,
+            });
+      const amount = (n) =>
+          n > 0 && n < 0.000001 ? "＜$0.000001" : n > 0 && n < 0.01 ? money(n, 6) : money(n),
+        num = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      let s = 1,
+        tab = 0,
+        last;
+      const pick = (v, i = s) => (Array.isArray(v) ? v[i] : v);
+      function put(obj, k, value, def) {
+        let old = obj[k] ?? def;
+        obj[k] = Array.isArray(old) ? old : [old, old, old];
+        obj[k][s] = value;
+      }
+      function rates(item) {
+        return (
+          item.price ?? (Object.hasOwn(catalog.models, item.model) ? catalog.models[item.model] : null)
+        );
+      }
+      function alternative(x) {
+        let change = x.suggestion.change,
+          alt = { ...x, ...change };
+        if (change.model && change.model !== x.model && !change.price) delete alt.price;
+        return alt;
+      }
+      function calcItem(item, events, scenario = s) {
+        const a = Object.fromEntries(
+          Object.entries(raw.fields).map(([k, v]) => [k, pick(item[k] ?? v, scenario)]),
+        );
+        let p = rates(item),
+          calls = events * a.calls * ("batch" in item ? Math.ceil(a.quantity / a.batch) : a.quantity);
+        if (!p) return { calls, cost: null };
+        if ("rate" in p) return { calls, cost: calls * a.units * p.rate };
+        if (a.input + a.image > p.above) p = p.long;
+        const r = a.cached_pct / 100,
+          w = a.write_pct / 100,
+          weighted = (1 - r - w) * p.input + r * (p.cached ?? 0) + w * (p.write ?? 0);
+        return {
+          calls,
+          cost:
+            (calls * (a.input * weighted + a.image * (p.image ?? p.input) + a.output * p.output)) / 1e6,
+        };
+      }
+      function calculate(customers, features = plan.features, scenario = s) {
+        const t = Object.fromEntries(
+          Object.entries(raw.traffic).map(([k, v]) => [k, pick(plan.traffic[k] ?? v, scenario)]),
+        );
+        const c = customers ?? t.customers,
+          u = c * t.users,
+          dau = (u * t.active_pct) / 100,
+          sessions = dau * t.days * t.sessions;
+        const bases = {
+          customer: c,
+          user: u,
+          month: 1,
+          day: t.days,
+          active_day: dau * t.days,
+          session: sessions,
+        };
+        let total = 0,
+          infra = 0,
+          missing = 0,
+          savings = [];
+        const rows = features.map((f, i) => {
+          const events =
+            (bases[f.basis] * pick(f.frequency ?? 1, scenario) * pick(f.adoption_pct ?? 100, scenario)) /
+            100;
+          let cost = 0,
+            partial = false;
+          const items = f.items.map((x, j) => {
+            const bill = calcItem(x, events, scenario);
+            if (bill.cost == null) {
+              missing++;
+              partial = true;
+            } else {
+              cost += bill.cost;
+              if (x.kind === "infrastructure") infra += bill.cost;
+              if (x.suggestion) {
+                const next = calcItem(alternative(x), events, scenario).cost;
+                if (next != null && next < bill.cost)
+                  savings.push({ i, j, usd: bill.cost - next, item: x, old: bill.cost, next });
+              }
+            }
+            return bill;
+          });
+          total += cost;
+          return { f, i, events, cost, partial, items };
+        });
+        return {
+          total,
+          rows,
+          c,
+          u,
+          dau,
+          sessions,
+          infra,
+          missing,
+          savings: savings.sort((a, b) => b.usd - a.usd),
+        };
+      }
+      const trafficFields = {
+        customers: ["Customers", 1000],
+        users: ["Users per customer", 100],
+        active_pct: ["Daily active users (%)", 100],
+        sessions: ["Sessions per active user", 10],
+        days: ["Days per month", 31],
+      };
+      function slider(label, k, value, max, min = 0, step = 1) {
+        return `<div class="control"><label>${esc(label)}<input class="number" type="number" min="${min}" step="any" id="n-${k}" value="${value}"></label><input type="range" aria-label="${esc(label)} slider" min="${min}" max="${max}" step="${step}" value="${value}" id="r-${k}"></div>`;
+      }
+      function pair(k, callback, limit = 1e12, whole = false) {
+        const n = $("n-" + k),
+          r = $("r-" + k);
+        n.max = limit;
+        const paint = () => {
+          r.style.setProperty("--pct", (100 * (+r.value - r.min)) / (r.max - r.min) + "%");
+        };
+        r.oninput = () => {
+          n.value = r.value;
+          paint();
+          callback(+r.value);
+        };
+        n.oninput = () => {
+          if (n.value === "") return;
+          let v = Math.min(limit, Math.max(+r.min, +n.value));
+          if (whole) v = Math.round(v);
+          if (v > +r.max) r.max = v;
+          r.value = v;
+          paint();
+          callback(v);
+        };
+        n.onchange = () => {
+          if (!n.value) n.value = r.value;
+          n.oninput();
+          n.value = Math.min(limit, Math.max(+r.min, whole ? Math.round(+n.value) : +n.value));
+        };
+        paint();
+      }
+      function controls() {
+        $("traffic").innerHTML = Object.entries(trafficFields)
+          .map(([k, [name, limit]]) => {
+            const v = pick(plan.traffic[k] ?? raw.traffic[k]);
+            const max = ["active_pct", "days"].includes(k)
+              ? limit
+              : Math.max(limit * 0.25, Math.ceil(v * 2));
+            return slider(name, k, v, max, k === "days" ? 1 : 0, k === "sessions" ? 0.1 : 1);
+          })
+          .join("");
+        for (const k in trafficFields)
+          pair(
+            k,
+            (v) => {
+              put(plan.traffic, k, v, raw.traffic[k]);
+              update();
+            },
+            k === "active_pct" ? 100 : k === "days" ? 31 : 1e12,
+            k === "days",
+          );
+        all(".seg button").forEach((b, i) => b.setAttribute("aria-pressed", i === s));
+      }
+      function graph() {
+        const el = $("chart"),
+          w = el.clientWidth,
+          h = el.clientHeight;
+        if (w < 80) return;
+        const max = last.c > 0 ? last.c * 2 : 2,
+          base = calculate(0).total,
+          peak = calculate(max).total;
+        const cap = peak * 1.08 || 1,
+          fmt = (n) => n.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 });
+        const left = 49,
+          right = w - 11,
+          top = 13,
+          bottom = h - 24,
+          y = (n) => bottom - ((bottom - top) * n) / cap;
+        const bins = Math.min(w < 350 ? 16 : 28, Math.max(2, Math.floor(max / 2) * 2));
+        const step = (right - left) / (bins + 1),
+          bw = step * 0.61,
+          mid = bins / 2;
+        const text = (xx, yy, str, anchor = "middle") =>
+          `<text x="${xx}" y="${yy}" fill="#bfbfb7" font-family="ui-monospace,monospace" font-size="10.5" text-anchor="${anchor}">${str}</text>`;
+        let html = "";
+        for (let i = 0; i <= 3; i++) {
+          const v = (cap * i) / 3,
+            yy = y(v);
+          html +=
+            `<path d="M${left} ${yy}H${right}" stroke="#484943" stroke-width="1"/>` +
+            text(left - 8, yy + 4, "$" + (v >= 1000 ? fmt(v) : num(+v.toFixed(v >= 10 ? 0 : 2))), "end");
+        }
+        const marks = new Set(
+          bins > 6 ? [0, Math.floor(mid / 2), mid, bins - Math.floor(mid / 2), bins] : [0, mid, bins],
+        );
+        const data = [];
+        for (let i = 0; i <= bins; i++) {
+          const n = last.c > 0 ? (i === mid ? last.c : (last.c * i) / mid) : (max * i) / bins,
+            xx = left + step * (i + 0.5),
+            v = base + ((peak - base) * n) / max;
+          const selected = last.c > 0 ? i === mid : i === 0;
+          data.push([n, v]);
+          html += `<rect x="${xx - bw / 2}" y="${y(v)}" width="${bw}" height="${bottom - y(v)}" fill="${selected ? "#ff7344" : n < last.c ? "#c4c6bd" : "#767970"}"/>`;
+          if (marks.has(i)) html += text(xx, h - 5, fmt(n));
+        }
+        el.innerHTML = html;
+        const label = () => {
+          $("point").textContent = num(last.c) + " customers";
+        };
+        label();
+        el.onpointermove = (e) => {
+          const idx = Math.min(
+            bins,
+            Math.max(0, Math.floor((e.clientX - el.getBoundingClientRect().left - left) / step)),
+          );
+          $("point").textContent = num(data[idx][0]) + " • " + money(data[idx][1]);
+          el.querySelectorAll("rect").forEach((rect, i) =>
+            rect.setAttribute("opacity", idx === i ? 1 : 0.63),
+          );
+        };
+        el.onpointerleave = () => {
+          el.querySelectorAll("rect").forEach((rect) => rect.removeAttribute("opacity"));
+          label();
+        };
+      }
+
+      const bases = {
+        month: "per month",
+        day: "per day",
+        customer: "per customer / month",
+        user: "per user / month",
+        active_day: "per daily active user",
+        session: "per session",
+      };
+      const priceLine = (p) =>
+        p == null
+          ? "Missing rate"
+          : p.rate != null
+            ? `$${p.rate} / ${esc(p.unit)}`
+            : `$${p.input} input · $${p.output} output` +
+              ["cached", "write", "image"].map((k) => (k in p ? ` · $${p[k]} ${k}` : "")).join("") +
+              " per 1M tokens" +
+              (p.long ? `<br>Above ${num(p.above)} input tokens · ${priceLine(p.long)}` : "");
+      function source(x) {
+        const p = rates(x);
+        if (!p) return "Edit this feature to enter a price.";
+        if (x.price) return esc(p.source || "Custom price");
+        const url =
+          catalog.sources[p.provider] + (p.provider === "OpenAI" ? encodeURIComponent(x.model) : "");
+        return `<a class="source" href="${esc(url)}" target="_blank" rel="noreferrer">${esc(p.provider)} pricing ↗</a>`;
+      }
+      function renderList() {
+        all(".tabs button").forEach((b, i) => b.setAttribute("aria-pressed", i === tab));
+        const out = $("results"),
+          sorted = [...last.rows].sort((a, b) => b.cost - a.cost);
+        if (tab === 0) {
+          out.innerHTML =
+            '<div class="gridrow head"><span>Feature</span><span>Model or service</span><span>Events</span><span>Share</span><span>Cost / mo</span><span></span></div>' +
+            sorted
+              .map(({ f, i, events, cost, partial }) => {
+                const share = last.total ? (cost * 100) / last.total : 0,
+                  models = [...new Set(f.items.map((x) => x.model))];
+                return `<button class="gridrow" data-edit="${i}" ><span class="name" title="${esc(f.name)}">${esc(f.name)}</span><span class="model" title="${esc(models.join(", "))}">${esc(models[0])}${models.length > 1 ? " +" + (models.length - 1) : ""}</span><span class="events">${num(events)}</span><span class="share"><span class="track"><span class="bar" style="width:${share}%"></span></span><span>${Math.round(share)}%</span></span><strong>${partial ? (cost ? amount(cost) + " *" : "Unpriced") : amount(cost)}</strong>${icon("chevron")}</button>`;
+              })
+              .join("");
+        } else if (tab === 1) {
+          out.innerHTML =
+            last.savings
+              .map(
+                ({
+                  i,
+                  item,
+                  usd,
+                  old,
+                  next,
+                }) => `<div class="detail"><div class="row"><h3>${esc(item.suggestion.title)}</h3><b class="save">−${amount(usd)}/mo</b></div>
+  <p>${esc(plan.features[i].name)} · ${esc(item.suggestion.effort)} effort</p><p>${esc(item.suggestion.tradeoff)}</p>
+  <small>${esc(item.model)} · ${amount(old)} → ${amount(next)} / month</small>
+  <details><summary>Proposed changes</summary>${Object.entries(item.suggestion.change)
+    .map(
+      ([k, v]) =>
+        esc(k.replaceAll("_", " ")) +
+        " → " +
+        (typeof pick(v) === "object" ? priceLine(v) : esc(pick(v))),
+    )
+    .join("<br>")}</details>
+  <button class="link" data-edit="${i}">Review feature →</button></div>`,
+              )
+              .join("") ||
+            '<div class="detail"><h3>No priced savings in this scenario</h3><p>Ask your agent to run aicost optimize and review the largest cost drivers.</p></div>';
+        } else {
+          out.innerHTML = sorted
+            .map(
+              ({ f, i }) =>
+                `<div class="detail"><div class="row"><h3>${esc(f.name)}</h3><button class="link" data-edit="${i}">Edit rates</button></div>${f.items.map((x) => `<p><b>${esc(x.model)}</b> · ${source(x)}<br>${priceLine(rates(x))}</p>`).join("")}</div>`,
+            )
+            .join("");
+        }
+        all("[data-edit]").forEach((b) => (b.onclick = () => edit(+b.dataset.edit)));
+      }
+      function update() {
+        last = calculate();
+        all(".seg span").forEach((el, i) => {
+          const r = calculate(null, plan.features, i);
+          el.textContent =
+            (r.missing ? "*" : "") + r.total > 0 && r.total < 1 ? amount(r.total) : money(r.total, 0);
+        });
+        const { total, missing, infra, c, u } = last;
+        $("warning").hidden = !missing;
+        $("warning").innerHTML =
+          `${missing} unpriced item${missing === 1 ? "" : "s"}. All costs are partial. <button onclick="showTab(2)">Review rates</button>`;
+        $("totalLabel").textContent = missing ? "Monthly priced subtotal" : "Monthly spend";
+        $("total").textContent = amount(total);
+        $("annual").textContent = money(total * 12);
+        $("perCustomer").textContent = c ? amount(total / c) : "—";
+        $("perUser").textContent = u ? amount(total / u) : "—";
+        $("dau").textContent = num(last.dau);
+        $("sessions").textContent = num(last.sessions);
+        $("fc").textContent = plan.features.length;
+        $("sc").textContent = last.savings.length;
+        const mix = [
+          ["Inference", total - infra, "#393a35"],
+          ["Infrastructure", infra, "#e44c19"],
+        ];
+        $("mix").innerHTML =
+          '<div class="strip">' +
+          mix
+            .map(
+              ([name, v, color]) =>
+                `<div style="background:${color};width:${total ? (v * 100) / total : 0}%"></div>`,
+            )
+            .join("") +
+          "</div>" +
+          mix
+            .map(
+              ([name, v, color]) =>
+                `<div class="legend"><span><i class="dot" style="--c:${color}"></i>${name}</span><b>${amount(v)}</b></div>`,
+            )
+            .join("");
+        graph();
+        renderList();
+      }
+      function showTab(i) {
+        tab = i;
+        renderList();
+      }
+      function openDialog(title, body, actions) {
+        $("title").textContent = title;
+        $("body").innerHTML = body;
+        $("actions").innerHTML = actions || "";
+        $("actions").style.display = actions ? "flex" : "none";
+        $("dialog").showModal();
+        $("dialog").scrollTop = 0;
+      }
+      const labels = {
+        calls: "Calls per event",
+        units: "Units per call",
+        quantity: "Items per event",
+        batch: "Items per batch",
+        input: "Input tokens / call",
+        output: "Output tokens / call",
+        image: "Image tokens / call",
+        cached_pct: "Cache reads (%)",
+        write_pct: "Cache writes (%)",
+      };
+      function edit(i) {
+        const draft = structuredClone(plan.features[i]),
+          f = draft;
+        let html = `<p>${esc(f.note)}</p><div class="evidence">${esc(f.evidence)}</div>
+ ${slider("Events " + bases[f.basis], "freq", pick(f.frequency ?? 1), Math.max(10, pick(f.frequency ?? 1) * 3), 0, 0.01)}
+ ${slider("Adoption (%)", "adopt", pick(f.adoption_pct ?? 100), 100, 0, 0.1)}`;
+        const field = (label, key, v, id, price = false) =>
+          `<label>${esc(label)}<input class="number" type="number" min="${key === "batch" ? 1 : 0}" max="${key.endsWith("_pct") ? 100 : 1e12}" step="${key === "batch" ? 1 : "any"}" required data-item="${id}" data-field="${key}" data-price="${+price}" value="${v ?? ""}"></label>`;
+        html += f.items
+          .map((x, j) => {
+            let p = rates(x),
+              tokens = p ? !("rate" in p) : "input" in x || "output" in x || "image" in x;
+            let keys = [
+              "calls",
+              ...["quantity", "batch"].filter((k) => k in x || "batch" in x),
+              ...(tokens
+                ? [
+                    "input",
+                    "output",
+                    ...["image", "cached_pct", "write_pct"].filter(
+                      (k) =>
+                        k in x ||
+                        (p && { image: "image", cached_pct: "cached", write_pct: "write" }[k] in p),
+                    ),
+                  ]
+                : ["units"]),
+            ];
+            const ratesKeys = tokens
+              ? [
+                  "input",
+                  "output",
+                  ...["cached", "write", "image"].filter((k) =>
+                    p ? k in p : { cached: "cached_pct", write: "write_pct", image: "image" }[k] in x,
+                  ),
+                ]
+              : ["rate"];
+            return `<div class="op"><div class="row"><b>${esc(x.model)}</b><b id="cost-${j}"></b></div>
+   <small id="calls-${j}"></small>${x.note ? "<p>" + esc(x.note) + "</p>" : ""}
+   <div class="fields">${keys.map((k) => field(k === "units" ? (p?.unit || "Units") + " / call" : labels[k], k, pick(x[k] ?? raw.fields[k]), j)).join("")}</div>
+   <p>${priceLine(p)}<br>${source(x)}</p>
+   ${
+     p?.long
+       ? "<small>Tiered pricing applies automatically. Override in the plan for a flat contract rate.</small>"
+       : `<details ${p ? "" : "open"}><summary>${p ? "Override rate" : "Add rate"} · all scenarios</summary><div class="fields">${ratesKeys.map((k) => field(k === "rate" ? "USD per " + (p?.unit || "unit") : "USD / 1M " + k, k, p?.[k], j, true)).join("")}</div></details>`
+   }
+  </div>`;
+          })
+          .join("");
+        openDialog(
+          f.name,
+          html,
+          '<div><strong id="subtotal"></strong><div id="msg" class="error"></div></div><button class="btn primary" id="apply">Apply changes</button>',
+        );
+        const refresh = () => {
+          let error = "";
+          for (const n of all("[data-field]")) {
+            const x = f.items[+n.dataset.item];
+            if (n.dataset.price === "1" && !n.value && !x.price && !rates(x)) continue;
+            if (!n.checkValidity()) {
+              error = "Check numeric inputs and limits.";
+            }
+          }
+          for (const x of f.items) {
+            const p = rates(x);
+            if (
+              p &&
+              "input" in p &&
+              (!("output" in p) ||
+                ("cached_pct" in x && pick(x.cached_pct) > 0 && !("cached" in p)) ||
+                ("write_pct" in x && pick(x.write_pct) > 0 && !("write" in p)))
+            )
+              error = "Complete all token rates.";
+            if (p && !("rate" in p) && !("input" in p)) error = "Complete the missing rate.";
+            if (pick(x.cached_pct ?? 0) + pick(x.write_pct ?? 0) > 100)
+              error = "Cache shares cannot exceed 100%.";
+          }
+          $("apply").disabled = !!error;
+          $("msg").textContent = error;
+          if (error) {
+            $("subtotal").textContent = "";
+            return;
+          }
+          const row = calculate(null, [f]).rows[0];
+          $("subtotal").textContent = amount(row.cost) + (row.partial ? " priced" : "") + " / month";
+          row.items.forEach((item, j) => {
+            $("cost-" + j).textContent = item.cost == null ? "Unpriced" : amount(item.cost);
+            $("calls-" + j).textContent = num(item.calls) + " calls or allocations / month";
+          });
+        };
+        pair("freq", (v) => {
+          put(f, "frequency", v, 1);
+          refresh();
+        });
+        pair(
+          "adopt",
+          (v) => {
+            put(f, "adoption_pct", v, 100);
+            refresh();
+          },
+          100,
+        );
+        all("[data-field]").forEach(
+          (n) =>
+            (n.oninput = () => {
+              const x = f.items[+n.dataset.item],
+                k = n.dataset.field,
+                v = +n.value;
+              if (n.dataset.price === "1") {
+                if (!x.price) {
+                  const p = rates(x);
+                  x.price = p ? { ...p } : k === "rate" ? { unit: "unit" } : {};
+                  delete x.price.provider;
+                }
+                x.price[k] = v;
+                x.price.source = "Edited in report";
+              } else put(x, k, v, raw.fields[k]);
+              refresh();
+            }),
+        );
+        $("apply").onclick = () => {
+          plan.features[i] = f;
+          $("dialog").close();
+          update();
+        };
+        refresh();
+      }
+      $("project").textContent = plan.project;
+      document.title = plan.project + " · AI cost forecast";
+      $("date").textContent = "Price catalog · " + catalog.as_of;
+      $("scope").onclick = () =>
+        openDialog(
+          "Scope & assumptions",
+          `<h3>${esc(plan.project)}</h3><p>${esc(plan.scope)}</p><h3>How this works</h3><p>Monthly sessions equal customers × users per customer × daily active share × daily sessions per active user × days. Each feature uses its own driver, frequency and adoption. Monthly costs are divided by all customers or registered users. The chart holds other settings constant.</p><p>Low, expected and high are editable scenarios. These inputs describe different workloads. They do not measure statistical uncertainty. Use Reset to restore the embedded plan. Export JSON to save edits. Rates apply across all scenarios.</p>${last.rows.map(({ f }) => `<h3>${esc(f.name)}</h3><p>${esc(f.note)}</p><small>${esc(f.evidence)}</small>`).join("")}`,
+        );
+      $("close").onclick = () => $("dialog").close();
+      $("reset").onclick = () => {
+        Object.assign(plan, structuredClone(original));
+        s = 1;
+        controls();
+        update();
+      };
+      $("export").onclick = () => {
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(plan, null, 2) + "\n"], { type: "application/json" }),
+        );
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = "plan.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      };
+      all(".seg button").forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            s = i;
+            controls();
+            update();
+          }),
+      );
+      all(".tabs button").forEach((b, i) => (b.onclick = () => showTab(i)));
+      controls();
+      update();
+      new ResizeObserver(() => graph()).observe($("chart"));
+    </script>
+  </body>
+</html>

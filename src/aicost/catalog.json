@@ -1,0 +1,43 @@
+{
+  "as_of": "2026-12-27",
+  "sources": {
+    "OpenAI":"https://developers.openai.com/api/docs/models/",
+    "Anthropic":"https://platform.claude.com/docs/en/about-claude/pricing",
+    "Google":"https://ai.google.dev/gemini-api/docs/pricing",
+    "Mistral":"https://mistral.ai/news/mistral-ocr-3/",
+    "Modal":"https://modal.com/pricing"
+  },
+  "models": {
+    "gpt-4o-mini":{"provider":"OpenAI","input":0.15,"output":0.6,"cached":0.075},
+    "gpt-4o":{"provider":"OpenAI","input":2.5,"output":10,"cached":1.25},
+    "gpt-4.1":{"provider":"OpenAI","input":2,"output":8,"cached":0.5},
+    "gpt-4.1-mini":{"provider":"OpenAI","input":0.4,"output":1.6,"cached":0.1},
+    "gpt-4.1-nano":{"provider":"OpenAI","input":0.1,"output":0.4,"cached":0.025},
+    "gpt-5":{"provider":"OpenAI","input":1.25,"output":10,"cached":0.125},
+    "gpt-5-mini":{"provider":"OpenAI","input":0.25,"output":2,"cached":0.025},
+    "gpt-5-nano":{"provider":"OpenAI","input":0.05,"output":0.4,"cached":0.005},
+    "gpt-5.4-mini":{"provider":"OpenAI","input":0.75,"output":4.5,"cached":0.075},
+    "o4-mini":{"provider":"OpenAI","input":1.1,"output":4.4,"cached":0.275},
+    "gpt-image-1":{"provider":"OpenAI","input":5,"cached":1.25,"image":10,"output":40},
+    "text-embedding-3-small":{"provider":"OpenAI","input":0.02,"output":0},
+    "text-embedding-3-large":{"provider":"OpenAI","input":0.13,"output":0},
+    "whisper-1":{"provider":"OpenAI","unit":"minutes","rate":0.006},
+    "tts-1":{"provider":"OpenAI","unit":"characters","rate":0.000015},
+    "tts-1-hd":{"provider":"OpenAI","unit":"characters","rate":0.00003},
+    "claude-haiku-4-5":{"provider":"Anthropic","input":1,"output":5,"cached":0.1,"write":1.25},
+    "claude-haiku-5-5":{"provider":"Anthropic","input":0.1,"output":0.5,"cached":0.01,"write":0.125,"above":100000,"long":{"input":0.5,"output":2.5,"cached":0.05,"write":0.625}},
+    "claude-sonnet-4-5":{"provider":"Anthropic","input":3,"output":15,"cached":0.3,"write":3.75},
+    "claude-sonnet-4-6":{"provider":"Anthropic","input":3,"output":15,"cached":0.3,"write":3.75},
+    "claude-sonnet-5":{"provider":"Anthropic","input":2,"output":10,"cached":0.2,"write":2.5},
+    "claude-sonnet-5-5":{"provider":"Anthropic","input":2,"output":10,"cached":0.1,"write":2.5},
+    "claude-sonnet-5-6":{"provider":"Anthropic","input":2,"output":10,"cached":0.1,"write":2.5},
+    "claude-opus-4-6":{"provider":"Anthropic","input":5,"output":25,"cached":0.5,"write":6.25},
+    "claude-opus-5-5":{"provider":"Anthropic","input":4,"output":20,"cached":0.2,"write":5},
+    "gemini-2.5-flash-lite":{"provider":"Google","input":0.1,"output":0.4,"cached":0.01},
+    "mistral-ocr-2512":{"provider":"Mistral","unit":"pages","rate":0.002},
+    "modal-h100":{"provider":"Modal","unit":"GPU seconds","rate":0.001192},
+    "modal-a100-80gb":{"provider":"Modal","unit":"GPU seconds","rate":0.000747},
+    "modal-l4":{"provider":"Modal","unit":"GPU seconds","rate":0.000206},
+    "modal-t4":{"provider":"Modal","unit":"GPU seconds","rate":0.00015}
+  }
+}

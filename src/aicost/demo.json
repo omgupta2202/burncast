@@ -1,0 +1,20 @@
+{
+  "project": "Fieldnote",
+  "scope": "Planning example for a meeting assistant. Customers are workspaces. Traffic, feature use, cache behavior and hosting are illustrative assumptions. Each session may include several actions. Excludes taxes and non-AI application hosting.",
+  "traffic": {"customers":[40,120,300],"users":12,"active_pct":[25,40,55],"sessions":2,"days":22},
+  "features": [
+    {"name":"Meeting transcription","basis":"session","adoption_pct":35,"frequency":1,"evidence":"Product brief · voice capture","note":"One recording per adopted session. Uploaded audio averages 24 minutes in the expected case.","items":[
+      {"model":"whisper-1","units":[15,24,35],"suggestion":{"title":"Remove silent sections before transcription","effort":"Medium","tradeoff":"Assume 15% silence. Test for clipped words and preserve timestamp offsets.","change":{"units":[12.75,20.4,29.75]}}}
+    ]},
+    {"name":"Meeting summaries","basis":"session","adoption_pct":35,"evidence":"Product brief · recap email","note":"A single pass over a meeting transcript. Input grows with meeting duration.","items":[
+      {"model":"gpt-4.1","input":[4200,7000,12000],"output":[350,600,800],"suggestion":{"title":"Evaluate a smaller summarization model","effort":"Low","tradeoff":"Check action-item recall, dates and speaker attribution on a representative sample.","change":{"model":"gpt-4.1-mini"}}}
+    ]},
+    {"name":"Ask your notes","basis":"session","frequency":3,"adoption_pct":60,"evidence":"Product brief · chat with workspace","note":"Each question embeds a query and sends retrieved context to the answer model. Allow a small fraction of extra calls for retries.","items":[
+      {"model":"claude-sonnet-4-6","calls":1.05,"input":[1500,3200,5500],"output":[200,350,500],"suggestion":{"title":"Limit retrieval to the most relevant excerpts","effort":"Medium","tradeoff":"Aim for 25% fewer input tokens. Compare citation coverage and missed facts.","change":{"input":[1125,2400,4125]}}},
+      {"model":"text-embedding-3-small","input":60}
+    ]},
+    {"name":"Document import","basis":"customer","frequency":[12,24,50],"evidence":"Product brief · document search","note":"Six pages per PDF and 3,000 embedded tokens on average. A single index is shared across a workspace.","items":[{"model":"mistral-ocr-2512","units":6},{"model":"text-embedding-3-small","input":3000}]},
+    {"name":"Vector storage","basis":"month","evidence":"Planning assumption · database","note":"Shared monthly reservation. Adjust the price to the additional database cost for embeddings.","items":[{"model":"Managed vector database","kind":"infrastructure","units":1,"price":{"unit":"month","rate":75,"source":"Illustrative hosting allowance"}}]},
+    {"name":"Speaker recognition","basis":"session","adoption_pct":35,"evidence":"Planning assumption · GPU worker","note":"Average of 18 GPU seconds per meeting. CPU, RAM and cold starts are excluded.","items":[{"model":"modal-l4","kind":"infrastructure","units":[12,18,30]}]}
+  ]
+}
