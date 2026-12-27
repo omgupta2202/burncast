@@ -1,20 +1,25 @@
 # Burncast
 
-Forecast AI costs from a codebase or product brief and compare ways to lower your monthly bill.
+**Which AI feature will cost the most, and which change is worth testing first?** Burncast answers both questions from a codebase or product brief, even before you have production traffic.
 
 ## The problem
 
-**If 1,000 teams upload two meetings a day, what will that cost us each month? Where could we save the most?**
+If 1,000 teams upload two meetings a day, that's 60,000 recordings in a 30-day month. One recording can trigger transcription, summarization and indexing for search. A scheduled job might process it again overnight.
 
-That's 60,000 recordings in a 30-day month. Each one might trigger transcription, summarization and indexing for search. A nightly job might process some recordings again. A provider's price list tells you what a minute or a token costs. You still have to work out how often each step runs and how much it processes.
+A price list gives you the cost of a minute or a token. Last month's invoice tells you what you spent. To budget for a launch, you need to connect those prices to what each feature actually does and how often people will use it.
 
-Before launch, you have no usage history. Once you're live, last month's bill still can't tell you what a new feature or a different model will cost.
+## Why choose Burncast?
 
-## How Burncast helps
+Your coding agent traces calls, retries, batches and scheduled jobs, or proposes them from a brief. Burncast calculates **monthly spend, cost per feature and cost per customer** in an offline worksheet. You can inspect the source references, change traffic and rates, and compare optimizations without running the application or adding tracking code.
 
-Your coding agent traces those steps in a repository or proposes them from a brief. Burncast turns the assumptions into an interactive forecast. Adjust traffic and feature usage to see **monthly spend, cost per feature and cost per customer** without adding tracking code.
+**A 15% saving can beat an 80% saving.** In the [meeting assistant demo](src/burncast/demo.json), transcription costs far more than summaries. Under the expected scenario for 120 workspaces, these are the two largest opportunities.
 
-The agent also suggests optimizations, such as trimming silence before transcription or testing a smaller model for summaries. Burncast ranks priced suggestions by **estimated monthly savings** and shows the implementation effort and quality trade-offs.
+| Change to test | Current cost per month | Estimated monthly savings | Quality check |
+| --- | ---: | ---: | --- |
+| Trim 15% of the audio as silence | $1,277.34 | **$191.60** | Check for clipped words and shifted timestamps |
+| Switch summaries from GPT-4.1 to GPT-4.1 mini | $166.76 | **$133.41** | Check for missed action items and incorrect speaker names |
+
+**Try changing the decision.** Run `burncast demo --open`, open **Meeting summaries** and change the input from 7,000 to 14,000 tokens per call. Apply the change and open **Optimizations**. The model switch moves to first place at **$232.76 in estimated monthly savings**. These figures use the demo's assumptions and bundled rates.
 
 ![The example forecast for a meeting assistant](docs/dashboard.png)
 
