@@ -20,29 +20,31 @@ SIGNALS = {
         r"@(?:Scheduled|Cron)\s*\(|\.add_job\s*\(|\bschedule\.every\b|"
         r"^\s*(?:[0-9*/,-]+\s+){5}\S|^\s*@(?:hourly|daily|weekly|monthly|yearly)\b"
     ),
-    "generation": r"chat\.completions|chatcompletion|responses\.create|messages\.(?:create|stream)|generat[eE]_?content|generate_?text\(|stream_?text\(|/v1/(?:messages|responses|chat/completions)|invoke_?model|ChatOpenAI|ChatAnthropic|\bllm\.complete\(",
+    "generation": r"chat\.completions|chatcompletion|responses\.create|messages\.(?:create|stream)|generat[eE]_?content|generate_?text\(|stream_?text\(|/v1/(?:messages|responses|chat/completions)|invoke_?model|\bconverse(?:_?stream)?(?:_\w+)?\(|\bConverse(?:Stream)?Command\b|ChatBedrock|ChatOpenAI|ChatAnthropic|\bllm\.complete\(",
     "embedding": r"\.embeddings?\.(?:create|embed)|embed_?(?:content|query|documents)|\bembed\(|/v1/embeddings",
     "speech": r"audio\.(?:speech|transcriptions)|text[_-]?to[_-]?speech|speech[_-]?to[_-]?text|elevenlabs|deepgram|whisper-",
-    "images / OCR": r"images\.(?:generate|edit)|generate_?image|ocr\.process|mistral-ocr|replicate\.run|bedrockruntime|textract",
+    # Match Textract by case so names like DocumentExtraction do not count.
+    "images / OCR": r"images\.(?:generate|edit)|generate_?image|ocr\.process|mistral-ocr|replicate\.run|bedrockruntime|"
+    r"(?-i:(?<![a-z])textract|Textract|(?<![A-Z])TEXTRACT)",
     "vector database": r"pinecone|pgvector|qdrant|milvus|weaviate|chromadb|opensearch|vectorfield\(",
     "compute": r"runpod|modal\.(?:app|gpu)|nvidia.com/gpu|\bgpu\s*[:=]|\bvllm\b|sagemaker|ollama",
-    "AI services": r"tavily|langsmith|langfuse|cohere|litellm|openrouter|together\.ai|huggingface|vertexai|generativeai|anthropic|openai|langchain|groq\(",
+    "AI services": r"tavily|langsmith|langfuse|cohere(?!n)|litellm|openrouter|together\.ai|huggingface|vertexai|generativeai|anthropic|openai|langchain|groq\(",
 }
 # Most source files have no AI references. A substring pass in C keeps the
 # more expensive line-by-line matcher off the hot path in large monorepos.
 HINTS = (
     "cron schedule periodic_task add_job @hourly @daily @weekly @monthly @yearly "
-    "chat responses. messages /v1/responses generat stream invoke llm. embed audio. speech elevenlabs deepgram whisper "
+    "chat responses. messages /v1/responses generat stream invoke converse chatbedrock llm. embed audio. speech elevenlabs deepgram whisper "
     "images. ocr replicate bedrockruntime textract pinecone pgvector qdrant milvus weaviate chromadb "
     "opensearch vectorfield runpod modal. gpu vllm sagemaker ollama tavily langsmith langfuse cohere "
-    "litellm openrouter together.ai huggingface vertexai anthropic openai langchain groq gpt- claude- "
+    "litellm openrouter together.ai huggingface vertexai anthropic openai langchain groq gpt- claude- titan- "
     "gemini- mistral- eleven_ o1- o3- o4- tts- llama deepseek-"
 ).split()
 RULES = re.compile(
     "|".join(f"(?P<r{idx}>{rule})" for idx, rule in enumerate(SIGNALS.values())), re.I
 )
 MODELS = re.compile(
-    r"\b(?:gpt-(?:image-)?[0-9]|claude-(?:opus|sonnet|haiku|fable|[0-9])|gemini-[0-9]|text-embedding-[0-9]|whisper-[0-9]|mistral-(?:ocr|large|small)|eleven_(?:flash|turbo|multilingual)|o[134]-mini|tts-1|llama-?[0-9]|deepseek-(?:chat|reasoner|v[0-9]))[a-z0-9_.-]{0,42}\b",
+    r"\b(?:gpt-(?:image-)?[0-9]|gpt-oss-|titan-(?:embed|text|image)-|claude-(?:opus|sonnet|haiku|fable|[0-9])|gemini-[0-9]|text-embedding-[0-9]|whisper-[0-9]|mistral-(?:ocr|large|small)|eleven_(?:flash|turbo|multilingual)|o[134]-mini|tts-1|llama-?[0-9]|deepseek-(?:chat|reasoner|v[0-9]))[a-z0-9_.-]{0,42}\b",
     re.I,
 )
 TEST = re.compile(

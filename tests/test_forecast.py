@@ -206,6 +206,51 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("sensitive", json.dumps(index))
         self.assertEqual(compact(index, 1)["omitted"], 8)
 
+    def test_bedrock_index(self):
+        generation = {
+            "client.py": "client.converse(modelId=model)",
+            "stream.py": "client.converse_stream(modelId=model)",
+            "wrapper.py": "response = converse_resilient(model, messages)",
+            "client.ts": "client.send(new ConverseCommand(input))",
+            "stream.ts": "client.send(new ConverseStreamCommand(input))",
+            "chain.py": "ChatBedrockConverse(model=model)",
+        }
+        models = {
+            "chat.yml": ("model: openai.gpt-oss-120b-1:0", "gpt-oss-120b-1"),
+            "embed.yml": ("model: amazon.titan-embed-text-v2:0", "titan-embed-text-v2"),
+        }
+        for name, text in generation.items():
+            (self.base / name).write_text(text)
+        for name, (text, _) in models.items():
+            (self.base / name).write_text(text)
+        rows = {row["path"]: row for row in discover(self.base)["candidates"]}
+        self.assertEqual(set(rows), set(generation) | set(models))
+        for name in generation:
+            self.assertEqual(rows[name]["signals"], {"generation": [1]})
+        for name, (_, model) in models.items():
+            self.assertEqual(rows[name]["models"], {model: 1})
+
+    def test_ocr_index_ignores_extraction_names(self):
+        for name, text in {
+            "camel.py": "class DocumentExtraction: pass",
+            "lower.py": "documentextraction = textextractor()",
+            "upper.py": "DOCUMENTEXTRACTION = 1",
+            "prose.py": "# Keep the answer coherent. The converse is also true.",
+        }.items():
+            (self.base / name).write_text(text)
+        self.assertEqual(discover(self.base)["candidates"], [])
+        for name, text in {
+            "client.py": 'boto3.client("textract")',
+            "setting.py": "AWS_TEXTRACT_REGION = region",
+            "client.ts": "new TextractClient({})",
+            "Client.java": "AmazonTextract client",
+        }.items():
+            (self.base / name).write_text(text)
+        rows = discover(self.base)["candidates"]
+        self.assertEqual(len(rows), 4)
+        for row in rows:
+            self.assertEqual(row["signals"], {"images / OCR": [1]})
+
     @patch("urllib.request.build_opener", side_effect=AssertionError("unexpected network"))
     def test_local_workflow(self, opener):
         self.call("scan", self.base, "-o", self.out)
