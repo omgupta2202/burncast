@@ -12,3 +12,7 @@ node_modules/
 
 # Preserve the previous defaults for users upgrading from 0.1
 .aicost/
+
+# Built site and local Vercel link
+public/
+.vercel/

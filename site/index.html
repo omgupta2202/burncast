@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Burncast: forecast AI costs before you ship</title>
+    <meta
+      name="description"
+      content="Forecast monthly AI spend from a codebase or product brief, and rank the changes that would lower it."
+    />
+    <meta property="og:title" content="Burncast: forecast AI costs before you ship" />
+    <meta
+      property="og:description"
+      content="Forecast monthly AI spend from a codebase or product brief, and rank the changes that would lower it."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -3 34 34'%3E%3Cpath fill='%23e44c19' d='M1 26 5 14h6L7 26zm9 0 6-18h6l-6 18zm9 0 8-24h6l-8 24Z'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --ink: #20211d;
+        --soft: #62635c;
+        --line: #dbdcd4;
+        --a: #bc3c14;
+        --paper: #fcfcf9;
+        --brand: #e44c19;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.6 "Helvetica Neue", Arial, sans-serif;
+      }
+      .wrap {
+        width: min(1080px, 100% - 40px);
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header .wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 68px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+      }
+      .brand svg {
+        width: 27px;
+        color: var(--brand);
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 400;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(38px, 6.4vw, 66px);
+        line-height: 1.05;
+        max-width: 15ch;
+      }
+      h2 {
+        font-size: clamp(28px, 3.6vw, 38px);
+        line-height: 1.15;
+      }
+      p {
+        margin: 0;
+        max-width: 62ch;
+        color: var(--soft);
+      }
+      .hero {
+        padding: 72px 0 48px;
+      }
+      .hero p {
+        font-size: 18px;
+        margin: 22px 0 28px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .btn {
+        display: inline-block;
+        font: 500 15px/1 "Helvetica Neue", Arial, sans-serif;
+        padding: 14px 18px;
+        border: 1px solid var(--ink);
+        border-radius: 4px;
+        background: none;
+        color: var(--ink);
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn.primary {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .btn:hover {
+        border-color: var(--a);
+        color: var(--a);
+      }
+      .btn.primary:hover {
+        background: var(--a);
+        color: #fff;
+      }
+      :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 3px;
+      }
+      .shot {
+        display: block;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1390 / 940;
+        object-fit: cover;
+        object-position: top;
+      }
+      .caption {
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      section {
+        border-top: 1px solid var(--ink);
+        margin-top: 72px;
+        padding-top: 32px;
+      }
+      section > p {
+        margin-top: 14px;
+      }
+      .scroll {
+        overflow-x: auto;
+        margin-top: 26px;
+      }
+      table {
+        width: 100%;
+        min-width: 620px;
+        border-collapse: collapse;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 15px 20px 15px 0;
+        border-bottom: 1px solid var(--line);
+        font-weight: 400;
+      }
+      tbody th {
+        font-weight: 600;
+      }
+      thead th {
+        font-size: 13px;
+        color: var(--soft);
+      }
+      small {
+        display: block;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--soft);
+      }
+      td:nth-child(2) {
+        font-family: var(--mono);
+        white-space: nowrap;
+      }
+      td:last-child {
+        color: var(--soft);
+      }
+      .prompt {
+        margin-top: 26px;
+        background: #23241f;
+        color: #ecece4;
+        border-radius: 6px;
+      }
+      .prompt div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 12px 12px 20px;
+        border-bottom: 1px solid #41423b;
+        font-size: 14px;
+      }
+      .prompt .btn {
+        border-color: #77786f;
+        color: inherit;
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+      .prompt .btn:hover {
+        border-color: #ff7a4b;
+        color: #ff8a60;
+      }
+      pre {
+        margin: 0;
+        padding: 20px;
+        max-height: 380px;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 13px/1.65 var(--mono);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 72px;
+        padding: 24px 0 44px;
+        font-size: 14px;
+      }
+      @media (max-width: 600px) {
+        .hero {
+          padding: 44px 0 34px;
+        }
+        section {
+          margin-top: 52px;
+        }
+        table {
+          min-width: 0;
+        }
+        thead {
+          display: none;
+        }
+        tr {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 6px 16px;
+          padding: 16px 0;
+          border-bottom: 1px solid var(--line);
+        }
+        tbody th,
+        td {
+          padding: 0;
+          border: 0;
+        }
+        td:nth-child(2)::after {
+          content: "/mo";
+          color: var(--soft);
+        }
+        td:last-child {
+          grid-column: 1 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 34 28" aria-hidden="true">
+            <path fill="currentColor" d="M1 26 5 14h6L7 26zm9 0 6-18h6l-6 18zm9 0 8-24h6l-8 24Z" /></svg
+          >Burncast
+        </div>
+        <a href="https://github.com/omgupta2202/burncast">GitHub</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="hero">
+        <h1>Know your AI bill before you ship</h1>
+        <p>
+          Your coding agent traces every model call in your project, or plans them from a product brief.
+          Burncast turns that into a monthly forecast and shows which change would save the most.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="/demo">Open the live demo</a>
+          <a class="btn" href="#setup">Run it on your project</a>
+        </div>
+      </div>
+      <a class="shot" href="/demo"
+        ><img
+          src="/dashboard.png"
+          width="1390"
+          height="1100"
+          alt="Burncast forecast for a fictional meeting assistant, with traffic controls, monthly spend and cost by feature"
+      /></a>
+      <p class="caption">
+        The demo forecasts a fictional meeting assistant at __TOTAL__ a month. Change the traffic, the
+        rates or any feature and the total updates.
+      </p>
+
+      <section>
+        <h2>A 15% saving can beat an 80% saving</h2>
+        <p>
+          Trimming a little audio saves more than moving summaries to a much cheaper model, because
+          transcription costs far more. Burncast ranks each change by estimated monthly savings and says
+          what to check before you make it.
+        </p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Demo savings">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Change in the demo</th>
+                <th scope="col">Saves per month</th>
+                <th scope="col">What to check</th>
+              </tr>
+            </thead>
+            <tbody>
+              __ROWS__
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="setup">
+        <h2>Run it on your project</h2>
+        <p>
+          Paste this into Claude Code, Codex, Gemini CLI or another coding agent that can read files and
+          use a terminal. It needs no extra API key.
+        </p>
+        <div class="prompt">
+          <div>
+            <span>Setup prompt</span><button class="btn" id="copy" type="button">Copy prompt</button>
+          </div>
+          <pre id="prompt" tabindex="0">__PROMPT__</pre>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <p>
+          Forecasts are estimates in USD that depend on your assumptions and the bundled rates. Burncast
+          has no telemetry, and the report works offline.
+        </p>
+      </div>
+    </footer>
+    <script>
+      const button = document.getElementById("copy");
+      const prompt = document.getElementById("prompt");
+      button.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(prompt.textContent);
+          button.textContent = "Copied";
+        } catch {
+          getSelection().selectAllChildren(prompt);
+          button.textContent = "Selected, now copy";
+        }
+        setTimeout(() => (button.textContent = "Copy prompt"), 2000);
+      };
+    </script>
+  </body>
+</html>
